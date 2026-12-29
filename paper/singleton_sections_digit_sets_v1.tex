@@ -1,0 +1,895 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\usepackage{tikz}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\hypersetup{
+  pdftitle={Digit Sets with Few Continuations Obey the n-k+1 Dimension Bound for Singleton k-Plane Sections, Whatever Their Own Dimension},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\lang}{\mathcal L}
+\newcommand{\T}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Exp}{\mathbb E}
+\newcommand{\dd}{\,d}
+\newcommand{\ubox}{\overline{\dim}_{\mathrm B}}
+\newcommand{\HH}{\dim_{\mathrm H}}
+
+\title[Singleton sections of digit sets]{Digit Sets with Few Continuations Obey the $n-k+1$ Dimension Bound for Singleton $k$-Plane Sections, Whatever Their Own Dimension}
+\author{Dave Goel}
+\subjclass[2020]{Primary 28A80; Secondary 28A78, 42B25, 94A17}
+\keywords{Hausdorff dimension, box dimension, digit sets, self-similar sets, singleton sections, orthogonal projections, Kakeya maximal function, entropy}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25748402}{December 29, 2026, 10:55 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/SQZKW.LNNWG}{mathpreprints.org/SQZKW.LNNWG}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+For a compact set $K\subset\mathbb{R}^n$ and a $k$-dimensional linear subspace $V$, let $S_V(K)$ be the set of points $x\in K$ for which the affine plane $x+V$ meets $K$ only at $x$. Yuming He, in private correspondence, conjectured that, for $2\le k<n$, the Hausdorff dimension of $S_V(K)$ is at most $n-k+1$ for almost every $V$. We prove this bound for a class of digit sets that contains sets of every Hausdorff dimension from $0$ to $n$. A digit set is given by a closed set of allowed sequences of base $b$ digits. Fixing the first $i$ digits leaves a scaled copy of another digit set, a continuation, and we count the different continuations at depth $i$. The bound holds whenever their number grows subexponentially in $i$, for example when an arbitrary set of digits is allowed at each step, independently of the earlier digits. If only finitely many different sets of allowed sequences remain after all possible beginnings, as for a self-similar set with the same digits allowed at every step, then the same bound holds for the upper box dimension. Both results extend to points whose section has zero one-dimensional Hausdorff measure. In both cases, for each fixed $s$ with $n-k+1<s<n-k+2$, the planes $V$ for which the dimension is larger than $s$ form a set of Hausdorff dimension strictly less than $k(n-k)$, the dimension of the space of all $V$. The proof combines a test for singleton points, based on the Kakeya maximal estimate in dimension $n-k+1$, with bounds on the entropy per digit in longer and longer blocks. For $n-k\ge3$ we take this estimate from a 2026 preprint by OpenAI. For arbitrary compact sets the conjecture remains open in general.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/SQZKW.LNNWG}{mathpreprints.org/SQZKW.LNNWG} and \href{https://github.com/david44hello/paper_singleton_sections_digit_sets/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-29, 10:55 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25748402}{doi:10.5281/zenodo.25748402} (latest \href{https://doi.org/10.5281/zenodo.25748401}{25748401}) \textperiodcentered{} \href{https://github.com/david44hello/paper_singleton_sections_digit_sets/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_singleton_sections_digit_sets/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+Let $2\le k<n$ be integers and put $m=n-k$, so that $1\le m\le n-2$. Give the Grassmannian $G(n,k)$ of $k$-dimensional linear subspaces of $\R^n$ its rotation-invariant probability measure; ``almost every $V$'' refers to this measure. From here on we state everything in terms of the codimension $m$; in Sections~\ref{sec:blocks} and~\ref{sec:pieces} the letter $k$ denotes a number of blocks. For a fixed compact set $K\subset\R^n$ let
+\[
+ S_V(K)=\{x\in K:(x+V)\cap K=\{x\}\}
+\]
+be the set of points of $K$ that are alone in $K$ on their translate of $V$. We call them the \emph{singleton points} of $K$ for $V$. How large can $S_V(K)$ be for a typical $V$? We write $\HH$ for Hausdorff dimension, $\ubox$ for upper box dimension, and $\dim_{\rm P}$ for packing dimension. Yuming He, in private correspondence, conjectured that
+\begin{equation}\label{eq:conj}
+ \HH S_V(K)\le m+1\qquad\text{for almost every }V .
+\end{equation}
+The exceptional set of planes may depend on $K$. Yuming He also reports, from an unpublished manuscript, that \eqref{eq:conj} holds for every compact set when $m=1$ or $m=n-2$, that $\HH S_V(K)\le (n+m)/2$ holds in general for almost every $V$, and that examples show that the conjectured bound would be sharp in every dimension. These results leave open the range $2\le m\le n-3$.
+
+Two earlier papers of the author concern this conjecture. The first one~\cite{GoelPacking} proves \eqref{eq:conj} for every compact set with $\dim_{\rm P}K\le m+2$. The second one~\cite{GoelCodim} gives numerical bounds for arbitrary compact sets in codimension $m=2$, which are larger than the conjectured value $3$. Here we use a different method. It proves the conjectured bound in every codimension $1\le m\le n-2$ for a class of sets described by digits, with no restriction on the dimension of $K$. For Hausdorff dimension this goes beyond the results quoted above when $2\le m\le n-3$; the bounds below for upper box dimension and for the exceptional planes are not contained in those results for any $m$. For arbitrary compact sets of packing dimension larger than $m+2$ the conjecture remains open in general.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.center),x=1.35cm,y=1.35cm]
+  \foreach \px/\py in {0/0,1/0,2/0,0/1,2/1,0/2,1/2,2/2}
+    \foreach \qx/\qy in {0/0,2/0,1/1,0/2,2/2}
+      \fill[blue!65!black] ({\px+\qx/3},{\py+\qy/3}) rectangle ++(0.3333,0.3333);
+  \foreach \pc in {0,1,2,3} {
+    \draw[gray!70,line width=0.5pt] (\pc,0)--(\pc,3);
+    \draw[gray!70,line width=0.5pt] (0,\pc)--(3,\pc);
+  }
+\end{tikzpicture}
+\hspace{1.0cm}
+\begin{tikzpicture}[baseline=(current bounding box.center),x=2.75cm,y=3.1cm]
+  \draw[->] (3,2.4)--(5.2,2.4);
+  \draw[->] (3,2.4)--(3,3.62);
+  \foreach \px in {3,4,5} \draw (\px,2.4)--(\px,2.375) node[below,font=\footnotesize] {$\px$};
+  \foreach \py/\lab in {2.5/2.5,3/3,3.5/3.5} \draw (3,\py)--(2.98,\py) node[left,font=\footnotesize] {$\lab$};
+  \draw[gray!75!black,line width=1.1pt] (4,3)--(4.7416,3.3708)--(5,3.3708);
+  \draw[blue!65!black,line width=1.7pt] (3,2.5)--(4,3)--(5,3);
+  \fill[blue!65!black] (4,3) circle (1.8pt);
+  \node[font=\footnotesize,gray!50!black,anchor=south] at (4.45,3.39) {every compact set \cite{GoelPacking,GoelCodim}};
+  \node[font=\footnotesize,blue!65!black,anchor=north,align=center] at (4.55,2.96) {digit sets with few\\continuations (this paper)};
+  \node[font=\footnotesize,anchor=north] at (4.0,2.25) {packing dimension of $K$};
+  \node[font=\footnotesize,rotate=90,anchor=south] at (2.78,2.98) {upper bound for $\HH S_V(K)$};
+\end{tikzpicture}
+\caption{\emph{Left:} the first two steps of a digit set in base $b=3$, drawn in the plane for illustration only (the theorems need $n\ge3$). The first digit vector may be any one except the middle one. The second may be one of five. The rule changes from step to step, but it does not depend on the earlier digits, so all eight pieces look the same and $M_i=1$ for every $i$. \emph{Right:} upper bounds for $\HH S_V(K)$ for three-planes in $\R^5$ ($m=2$), for almost every $V$. For every compact set, the first paper gives $1+\frac12\dim_{\rm P}K$, and version~2 of the second paper gives $3.3708$ for three-planes. For $\dim_{\rm P}K\le4$ the two plotted curves agree at $1+\frac12\dim_{\rm P}K$, which is the bound of the first paper. The horizontal blue segment is new: for the digit sets of Theorem~\ref{th:levels} the bound is never larger than the conjectured value $3$.}\label{fig:front}
+\end{figure}
+
+\subsection{Digit sets and their continuations}
+
+Fix an integer $b\ge2$ and put $\A=\{0,\ldots,b-1\}^n$. The elements of $\A$ are digit vectors; we also call them letters, and finite or infinite sequences of them words. Let $\lang\subset\A^{\mathbb N}$ be nonempty and closed. Write $\pi(z)=\sum_{j\ge1} b^{-j}z_j$ and $K=\pi(\lang)$. Thus $\lang$ is the set of allowed digit sequences, and $K\subset[0,1]^n$ is the compact set of the points that they represent. If $\pi(z)=x$, we say that $z$ codes $x$. Every nonempty compact subset of $[0,1]^n$ arises in this way, from all codes of its points; the restriction in our theorems is on the number of different continuations. A finite word is \emph{legal} if some sequence in $\lang$ begins with it. For each legal finite word $w$, including the empty word, set
+\[
+ \lang_w=\{z:wz\in\lang\},\qquad F_w=\pi(\lang_w),\qquad
+ M_i=\#\{F_w: |w|=i\}.
+\]
+The language $\lang_w$ consists of the allowed continuations of $w$. The compact set $F_w$ is the piece of $K$ that belongs to $w$, enlarged to unit size, and $M_i$ counts the different pieces at depth $i$. A point may have several codes. If $wz\in\lang$ codes a singleton point of $K$, then $\pi(z)\in S_V(F_w)$, by restricting to the piece of $w$ and applying a translation and dilation.
+
+\begin{theorem}\label{th:levels}
+If $\liminf_{N\to\infty} N^{-1}\max_{0\le i<N}\log_b M_i=0$,
+then $\HH S_V(K)\le m+1$ for almost every $V$.
+More precisely, for each $m+1<s<m+2$ there is
+$\delta=\delta(n,m,b,s)>0$ such that if
+$\HH S_V(K)>s$ for a set of planes $V$ of positive measure, then
+$\max_{0\le i<N}\log_b M_i\ge\delta N$ for all sufficiently large $N$, where the starting index may depend on $K$ and on this set of planes.
+\end{theorem}
+
+In particular, the conjectured bound \eqref{eq:conj} holds whenever $M_i$ grows subexponentially in $i$. For example, at step $i$ one may specify any nonempty set $D_i\subset\A$ of allowed digit vectors, independently of the previous digits. This gives $M_i=1$ for every $i$ (Figure~\ref{fig:front}, left), and such sets $K$ can have any Hausdorff dimension from $0$ to $n$: if $D_i=\A$ for all $i$ in a set of integers of density $\theta$, and $D_i$ has one element otherwise, then $\HH K=\theta n$. Theorem~\ref{th:levels} also allows distinct restrictions on future digits depending on the word $w$ that was read before.
+
+For upper box dimension we control the words that can be read while avoiding a prescribed finite set of languages. Let $\T=\{\lang_w:w\text{ legal}\}$, a countable set of languages, which we also call states or types. For a state $T\in\T$ and a letter $\alpha\in\A$ put $T_\alpha=\{z:\alpha z\in T\}$. The letter $\alpha$ is allowed in $T$ if $T_\alpha$ is nonempty, and reading it moves from the state $T$ to the state $T_\alpha$. For finite $D\subseteq\T$ let $N_D(l)$ be the number of words $\alpha_1\cdots\alpha_l$ that can be read from some state while avoiding $D$: there are states $T_1,\ldots,T_l\in\T\setminus D$ such that $\alpha_i$ is allowed in $T_i$ for $1\le i\le l$ and $T_{i+1}=(T_i)_{\alpha_i}$ for $1\le i<l$. Define
+\[
+ h_\infty=\inf_{D\text{ finite}}\limsup_{l\to\infty}
+              l^{-1}\log_b\max(1,N_D(l)).
+\]
+Let $P_N(V)$ count the legal words of length $N$ that admit a continuation coding a point of $S_V(K)$.
+
+\begin{theorem}\label{th:escape}
+For almost every $V$,
+\[
+   \ubox S_V(K)\le\limsup_{N\to\infty}
+       N^{-1}\log_b\max(1,P_N(V))\le\max(m+1,h_\infty),
+\]
+with the empty set assigned dimension zero.
+In particular $\ubox S_V(K)\le m+1$ if $\T$ is finite.
+\end{theorem}
+
+The first inequality holds for every $V$. If $\T$ is finite, then $D=\T$ gives $h_\infty=0$. This covers every self-similar digit set, where the same set of digit vectors is allowed at each step and $\T$ has one element. It also covers the sequences read along the infinite paths from a root in a finite directed graph whose edges are labeled by digit vectors: there $\lang_w$ is determined by the set of vertices that can be reached by reading $w$, and there are finitely many such sets.
+
+Table~\ref{tab:classes} lists the classes of digit sets treated here. The two theorems differ already for simple sets. At the end of Section~\ref{sec:box} we give a set with $M_i=1$ for every $i$ whose singleton points have upper box dimension $n$ for almost every $V$. So the upper box dimension cannot replace the Hausdorff dimension in Theorem~\ref{th:levels}.
+
+\begin{table}[t]
+\centering
+\caption{Digit sets $K\subset\R^n$ for which this paper bounds the dimension of $S_V(K)$ for almost every $V$ of codimension $m$, $1\le m\le n-2$.}\label{tab:classes}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Allowed digits & Dimension & Bound & Proved in \\
+\midrule
+the same set at every step (self-similar) & upper box & $m+1$ & Theorem~\ref{th:escape} \\
+read along the paths of a finite labeled graph & upper box & $m+1$ & Theorem~\ref{th:escape} \\
+an arbitrary set $D_i$ at each step $i$ & Hausdorff & $m+1$ & Theorem~\ref{th:levels} \\
+$M_i$ subexponential in $i$ & Hausdorff & $m+1$ & Theorem~\ref{th:levels} \\
+layered graph (Section~\ref{sec:pieces}), subexponentially many vertices & Hausdorff & $m+1$ & Corollary~\ref{cor:pieces} \\
+an arbitrary closed set $\lang$ of sequences & upper box & $\max(m+1,h_\infty)$ & Theorem~\ref{th:escape} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three corollaries extend the theorems. Corollary~\ref{cor:gap} bounds the Hausdorff dimension of the set of exceptional planes. For each fixed threshold $s$ with $m+1<s<m+2$ it is at most $m(n-m)-\epsilon$ with $\epsilon>0$, where $m(n-m)$ is the dimension of the Grassmannian; for upper box dimension the threshold is $\max(s,h_\infty)$. We do not claim that $\epsilon$ stays bounded below as $s$ decreases to $m+1$. Corollary~\ref{cor:pieces} replaces $M_i$ by a number $R_i$ that measures how well one common family of pieces covers all the sets $F_w$ with $|w|=i$; this applies to layered graphs. Corollary~\ref{cor:null} replaces the condition that $x$ is the only point of $K$ on $x+V$ by the weaker condition that $K\cap(x+V)$ has zero one-dimensional Hausdorff measure.
+
+\subsection{Overview of the proofs}
+
+Suppose that $\HH S_V(K)>s>m+1$ for a set of planes $V$ of positive measure. We write $V$ as the kernel of the first $m$ coordinates of a random orthogonal matrix, which we call a frame. In Section~\ref{sec:test} we project a measure on a compact set to dimension $m+1$, cut off its density at a large height, and integrate the result along lines. By the Kakeya maximal estimate in dimension $m+1$ this gives a function of $m$ variables that has, in expectation over the frames, a power modulus of continuity, and it vanishes at the projection of every singleton point. This leads to a test that involves only a rounded frame and a word of length $l$. Outside a small set of frames all singleton points pass. When the frame is independent of the point, a measure with a suitable ball bound gives exponentially small mass to the words that pass.
+
+Under the hypothesis of few continuations, the frame therefore carries information proportional to $l$ about the next $l$ digits at a positive proportion of the starting positions $i$ (Section~\ref{sec:blocks}). The dependence of the test on the remaining set $F_w$ costs at most $2\log_b M_i$. Revealing the rounded frame once for a long block lets us use it on each of the many successive words of length $l$ that make up the block. Averaged over the starting positions, the entropy loss per word is proportional to $l$. So the average entropy per digit drops by a fixed amount whenever the block length is multiplied by a fixed large number. After a bounded number of steps this is impossible, and Theorem~\ref{th:levels} follows. For Theorem~\ref{th:escape} we pass in Section~\ref{sec:box} to a stationary limit in which the frame stays fixed, and there the frame can carry no positive information per digit.
+
+\subsection{Relation to other work}
+
+The visibility problem concerns the points $x\in K$ for which the half-line $x+[0,\infty)e$ meets $K$ only at $x$, for a typical unit vector $e$. Orponen and Rutar~\cite{OR} proved the sharp upper bound $3/2$ for the dimension of this visible part in the plane, and He, Jian, and Liang~\cite{HJL} deduced from it the sharp bound $n-1/2$ in $\R^n$. For $S_V(K)$ the whole punctured plane $(x+V)\setminus\{x\}$ must avoid $K$. Our proofs do not use the results on visible parts.
+
+The projection to an intermediate dimension, the truncation of the projected density, and the use of the Kakeya maximal estimate for a bounded function on lines are taken from Hong, Liang, and Shen~\cite[Section~4]{hls}. They use these tools to prove that projections of sets have nonempty interior. Here we use that the integrated truncated density vanishes at the projection of every singleton point. The rounding of the whole frame, which lets one finite observation test many digit blocks, and the entropy arguments in Sections~\ref{sec:blocks} and~\ref{sec:box} are new.
+
+The Kakeya maximal estimate in dimension $m+1$ enters only through the bound \eqref{eq:band}. For $m=1$ it is the classical planar estimate of C\'ordoba~\cite{cordoba}. For $m=2$ the theorem of Guth, Wang, and Zahl~\cite[Theorem~1.1]{gwz} on tubes in $\R^3$ suffices, and we include that argument. For $m\ge3$ our results depend on the recent preprint~\cite[Corollary~9.1]{wave}, which proves the estimate in every dimension. The proofs do not use the results of~\cite{GoelPacking,GoelCodim}.
+
+\section{Detecting singleton points with finitely many frame coordinates}\label{sec:test}
+For an orthogonal matrix $U$ let $P_j(U)$ take the first $j$
+coordinates after applying $U$. We call $U$ a frame. We draw $U$ with Haar probability,
+so $V=\ker P_m(U)$ has the required distribution. Write $a=m+1$.
+A word of length $l$ specifies a closed cube of side $b^{-l}$
+by allowing all further digits.
+
+\begin{lemma}\label{lem:test}
+Fix $a<d<a+1$. There are $c,C>0$ depending only on $n,m,b,d$
+and, for each $l\ge1$, a function $Q_l(U)$ of the frame, called its quantization, with at most $b^{Cl}$ values and
+with the following property.
+Let $F\subset[0,1]^n$ be compact and $\rho$ a positive measure
+of mass at most one on $F$ with $\rho(B(x,t))\le C_0t^d$ for all $x$ and $0<t\le1$.
+There is a test, that is, a rule depending on $F,\rho,l$ that decides from
+$Q_l(U)$ and a word of length $l$ whether the word passes, for which the following hold.
+\begin{enumerate}
+\item Outside a set of frames of probability $O(b^{-cl})$,
+every word whose cube meets $S_V(F)$ passes.
+\item For independent Haar $U$ and point of law $\rho$,
+the mass of pairs for which the point belongs to some passing
+cube is $O(b^{-cl})$.
+\end{enumerate}
+The implicit constants may depend on $C_0$ but are uniform in
+$F,\rho,l$. The quantization is common to all tests.
+\end{lemma}
+
+\begin{proof}
+We use the intermediate projection and truncation of Hong,
+Liang and Shen \cite[Section~4]{hls}. We give the estimates
+to track the dependence on the truncation height and obtain
+a uniform test on frames.
+
+\paragraph{Truncation.}
+The projection under $P_a(U)$ has a density $g_U$ almost
+surely. Indeed for $0<t\le1$,
+\[
+ \Exp\int_{|\xi|\asymp 1/t}
+      |\widehat{(P_a(U))_\#\rho}(\xi)|^2\dd\xi
+  \lesssim t^{n-a}\int_{|\zeta|\lesssim1/t}
+                  |\widehat\rho(\zeta)|^2\dd\zeta
+  \lesssim t^{d-a}.
+\]
+The first bound follows by radial integration and the second by
+a Gaussian majorant, Fourier inversion and the ball estimate.
+Include the low ball by bounded mass and sum dyadic annuli.
+This gives $\Exp\|g_U\|_2^2\lesssim1$ by Plancherel.
+Use measurable versions obtained by mollification.
+For $M\ge1$ put $h_U=\min(g_U,M)$. We also say that $g_U$ is clipped, or capped, at height $M$. Thus
+\[
+ \Exp\|g_U-h_U\|_1\lesssim M^{-1},\qquad
+ \Exp\int_{|\xi|\asymp 1/t}|\widehat h_U(\xi)|^2\dd\xi
+      \lesssim t^{d-a}.
+\]
+For the second bound take the mean square of first translation
+differences for translations in the $t$-ball. By Plancherel its
+multiplier is comparable to $\min(1,t^2|\xi|^2)$ by dilation
+and averaging. Truncation contracts the differences.
+For $g_U$ the resulting sum is bounded by a constant times
+$t^2+\sum_{u\le1}\min(1,t/u)^2u^{d-a}$ over dyadic $u$,
+which suffices.
+
+\paragraph{Integrating on lines.}
+Let $H_U$ denote the projection density obtained by integrating
+$h_U$ in the last coordinate. For a smooth radial dyadic
+frequency partition let $H_{U,t}$ denote its annular part at
+frequency $1/t$. We claim for a fixed $0<\kappa<1$ that
+\begin{equation}\label{eq:band}
+             \Exp\|H_{U,t}\|_\infty\lesssim M t^\kappa .
+\end{equation}
+First condition on the span of the first $a$ rows and identify
+it isometrically with $\R^a$ in a fixed frame. In these coordinates
+the capped density is fixed. Apply the same radial band to it,
+obtaining $f_t$. Integrating $f_t$ along lines in the last row
+direction gives the desired band by Fourier restriction.
+This direction is uniform conditionally. We have
+\[
+ \|f_t\|_\infty+t\|\nabla f_t\|_\infty\lesssim M,\qquad
+ \Exp\|f_t\|_2^2\lesssim t^{d-a},
+\]
+where expectation in the second estimate includes the span.
+Outside a fixed large ball the line integrals of $|f_t|$
+are $O_N(t^N)$ for every $N$, by bounded support before
+filtering and Schwartz decay.
+
+We use the translated unit tube maximal estimate in dimension
+$a$ of \cite[Corollary~9.1]{wave}; for $a=2$ it is due to C\'ordoba~\cite{cordoba}. For the supremum of the
+averages of $|f|$ over unit tubes of radius $t$ parallel
+to $\omega$ it gives
+\[
+  \|\mathcal K_t f\|_{L^a(S^{a-1})}
+       \lesssim_\epsilon t^{-\epsilon}\|f\|_{L^a(\R^a)} .
+\]
+The integral of $|f_t|$ over a unit segment in direction $\omega$
+is bounded by $C\mathcal K_t f_t(\omega)$.
+In fact reproduce $f_t$ by a Schwartz kernel at scale $t$
+and integrate its absolute kernel along the segment. At distance
+$O(2^j t)$ the bound is $C_N t^{1-a}2^{-jN}$ on successive
+shells including the inner region. Cover each such neighborhood
+by $O(2^{ja})$ parallel unit tubes of radius $t$ and sum.
+Boundedly many unit segments suffice inside the fixed ball.
+Since $\Exp\|f_t\|_a^a\lesssim M^{a-2}t^{d-a}$,
+Hölder with $\epsilon=(d-a)/(2a)$ gives \eqref{eq:band}.
+
+\paragraph{Alternative in codimension two.}
+When $a=3$ we can instead use only the estimate for direction
+separated tubes of Guth, Wang and Zahl
+\cite[Theorem~1.1 and Remark~1.2]{gwz}. Given $\epsilon>0$
+there is $\eta>0$ such that for sufficiently small $\delta$,
+if each unit $\delta$-tube in a $\delta$-direction-separated family
+is shaded on at least a $\delta^\eta$ fraction of its volume,
+the union of the shadings has volume at least $\delta^\epsilon$
+times the sum of the tube volumes. The convex density condition
+in that theorem follows from direction separation as in the
+cited remark.
+
+Take $\epsilon=(d-a)/4$ and choose $\kappa>0$
+less than both $\eta/2$ and $(d-a)/10$.
+For a fixed span, a direction with some line integral of $|f_t|$
+above $Mt^\kappa$ has a unit segment on which $|f_t|\gtrsim Mt^\kappa$
+on length $\gtrsim t^\kappa$, by the supremum and tail bounds.
+Thicken these points transversely by $\delta=c_0t^{1+\kappa}$
+with $c_0$ sufficiently small. The gradient bound puts this
+shading inside $\{|f_t|\ge c_1 Mt^\kappa\}$ for a fixed $c_1>0$.
+Choose a maximal $\delta$-separated set of these directions
+up to sign and one such tube for each. The area of all these
+directions is bounded by a constant times the number chosen
+times $\delta^2$. The shading estimate therefore bounds their
+expected area by
+\[
+ C\delta^{-\epsilon} M^{-2}t^{-2\kappa}\Exp\|f_t\|_2^2
+       \lesssim t^\kappa .
+\]
+The exceptional directions are measurable by continuity in the
+line offsets. The tube selection was only used pointwise.
+All line integrals are $O(M)$ and \eqref{eq:band} follows.
+
+\paragraph{Vanishing.}
+The bands sum uniformly almost surely for each fixed $M$,
+giving a continuous version of $H_U$. It vanishes at the
+projection of every point in $S_V(F)$. Indeed the corresponding
+line in the intermediate projection meets $P_a(U)F$ in one
+point. Compactness forces the range of last coordinates above
+disks shrinking to this output to shrink to zero in length.
+Average $H_U$ on these disks and use $h_U\le M$ and its support.
+Also for any fixed $C_2$ and $0<r<1$,
+\begin{equation}\label{eq:mod}
+ \Exp\sup_{|x-y|\le C_2r}|H_U(x)-H_U(y)|
+ \lesssim M\left(r+\sum_{t\le1}\min(1,r/t)t^\kappa\right)
+ \lesssim M r^\kappa .
+\end{equation}
+Use the derivative of a reproducing kernel for each band and
+bounded mass for the low ball.
+
+\paragraph{Rounding the whole frame.}
+Set $r=b^{-l}$ and $M=r^{-\kappa/2}$. To approximate $H_U$
+first convolve it with a smooth probability bump on the
+$m$-dimensional unit ball scaled to radius $r$.
+The expected supremum error is $O(r^{\kappa/2})$ by
+\eqref{eq:mod}. In this approximation also replace $g_U$
+before clipping by the projected measure convolved with a
+smooth probability bump at radius $r^B$ in $\R^a$.
+The mean $L^1$ error before or after clipping is
+$O(r^{B(d-a)/2})$, by bounded support, Cauchy--Schwarz
+and the same Fourier square sum as for the translation
+differences. Projection contracts total variation and the last
+convolution costs $O(r^{-m})$ in supremum.
+Fix $B$ with $B(d-a)/2>m+1$.
+
+Evaluate this approximation at $P_m(U)x_w$ for each word
+center $x_w$. The values are Lipschitz in $U$ with constant
+$O(r^{-m-1}+r^{-m-B})$ uniformly in the center and in $\rho$.
+Indeed moving the evaluation point uses the derivative of the
+last bump. Moving the first projected measure in its convolution
+uses the $L^1$ gradient of the first bump and the bounded support
+of $\rho$, followed by contraction under clipping.
+Partition the orthogonal group by entries with mesh
+$r^{B+m+4}$, using one actual representative per nonempty cell.
+The cell index $Q_l$ has the stated cardinality bound.
+The rounded approximations have expected maximum error
+$O(r^{\kappa/2})$ over all centers at once.
+
+Put $c=\kappa/4$. Outside a set of frames of probability
+$O(r^c)$, both this maximum error and the modulus in
+\eqref{eq:mod} at $2\sqrt n r$ are at most $r^c$.
+Pass a word when its rounded value is at most $3r^c$.
+Vanishing proves the first assertion. Conversely, on a good
+frame, $H_U\le5r^c$ on the entire projected image of every
+passing cube. Integrate on the union in the bounded output
+region, then add the discarded mass and account for the
+exceptional frames. This proves the second assertion.
+\end{proof}
+
+\section{Information in successive blocks}\label{sec:blocks}
+All entropies and logarithms in the remaining proofs use base $b$.
+We write $H$ for entropy and $I$ for mutual information.
+For a finite variable, conditional entropy is the average entropy
+of its conditional law. We use the entropy chain rule and the fact
+that conditioning reduces entropy, by concavity. In particular
+$I(X;Y)=H(Y)-H(Y\mid X)$ for finite $Y$.
+It equals the relative entropy of the joint law against the
+product of its marginals. Passing to a finite observation cannot
+increase relative entropy, by convexity of $t\log t$ on each
+atom. In particular an event with probabilities $p,q$ respectively
+gives the lower bound $p\log(1/q)-\log 2$.
+
+Suppose $\HH S_V(K)>s$ on a positive measure set of directions,
+with $m+1<s<m+2$. We obtain a joint probability on $V$ and an
+infinite legal word with the following properties:
+the direction marginal has bounded density, the word codes a
+singleton at $V$, and the unconditional word law $\nu$ satisfies
+\begin{equation}\label{eq:cylinder}
+                       \nu([w])\le C_3 b^{-s|w|}.
+\end{equation}
+Here $[w]$ is the cylinder of words beginning with $w$.
+Indeed use compact approximation and Frostman's lemma on the
+Borel singleton sets. For the selection, failure of being a
+singleton in $K$ is witnessed by a second point of $K$ at
+distance at least $1/j$ for some positive integer $j$, a countable
+union of compact conditions. Containment of a compact subset in
+the singleton set is therefore Borel in the compact subset and
+the direction. Support of a probability on the subset and
+the ball bounds with a fixed integer constant are Borel tests
+using a countable base. Use the Jankov--von Neumann selection
+theorem on a positive set with a common constant and normalize
+direction measure there. All selections here use completed measures.
+Take the lexicographically first legal code, a measurable choice
+since each prefix image is compact. The digit cube diameter gives
+\eqref{eq:cylinder}. Lift the direction to a frame $U$ with
+the usual conditional Haar distribution independently of the
+word given $V$. Thus $U$ has bounded density and
+$I(U;T)=I(V;T)$ for every finite function $T$ of the word.
+
+\subsection{Starting positions with control of the infinite tail}
+Fix $d=(s+m+1)/2$. At the sampled prefix $w_i$ of length $i$
+put
+\[
+ A_i=-\log\nu([w_i])-di,\qquad B_i=\min_{j\ge i} A_j,\qquad
+ G_i=\{A_i=B_i\}.
+\]
+These quantities are defined almost surely and the minima
+exist by \eqref{eq:cylinder}. We have, for all large $N$,
+\begin{equation}\label{eq:good}
+                N^{-1}\sum_{i<N}\Prob(G_i)\ge p>0
+\end{equation}
+with $p$ independent of $C_3$. Indeed $B_N\ge(s-d)N-\log C_3$
+and $B_0\le0$. The increment $B_{i+1}-B_i$ is nonnegative,
+vanishes off $G_i$, and on $G_i$ is at most
+$-\log(\nu([w_{i+1}])/\nu([w_i]))$. The latter has bounded
+second moment, since the conditional probability of a value
+above $u$ is at most $b^{n-u}$ by counting letters.
+Sum the increments and use Cauchy--Schwarz.
+
+Let $T_i$ be either the compact set $F_{w_i}$ or the
+language $\lang_{w_i}$. It determines the compact set in both
+cases. Given $T_i=T$ of positive probability, take the conditional
+law of the infinite tail after $i$ letters and restrict it to
+samples in $G_i$, without renormalizing this restriction.
+More precisely take the tail marginal of the restricted conditional
+law. Its cylinder masses at every length $l$ are at most $b^{-dl}$.
+For each prefix $w_i$ of length $i$ with a sample in $G_i$ whose tail lies in the cylinder
+$[u]$, the definition of $G_i$ gives
+$\nu([w_i u])\le \nu([w_i])b^{-d|u|}$.
+Sum before dividing by the type probability.
+The image $\rho_{i,T}$ of the resulting subprobability thus has
+a uniform $d$-ball bound by covering a ball by a bounded number
+of comparable grid cubes, counting touching closed cubes as well.
+
+\subsection{What a block reveals}
+Let $Z_{i,l}$ be the next $l$ letters after $i$.
+For $Q=Q_l(U)$ of Lemma~\ref{lem:test} we have
+\begin{equation}\label{eq:reveal}
+ I(Q;Z_{i,l}\mid T_i)
+      \ge cl\Prob(G_i)-I(V;T_i)-O(1).
+\end{equation}
+To prove this use the test for $\rho_{i,T}$ and its associated
+compact set for each $T$. Write $B$ for the indicator of its
+bad frame set, a function of $U,T_i$. The event
+\[
+   B=1\quad\text{or}\quad
+   (G_i\text{ occurs and the test passes on }Q,Z_{i,l})
+\]
+has probability at least $\Prob(G_i)$, since the actual tail
+is a singleton for the given compact set. Under the product of
+the frame marginal and the joint law of $(T_i,Z_{i,l},1_{G_i})$
+its probability is $O(b^{-cl})$. Indeed condition first on the
+type and use both parts of the lemma with the bounded density
+of the frame. No bound on the number of types enters this step.
+
+Observe $(T_i,Q,B,Z_{i,l},1_{G_i})$ under these two laws.
+The relative entropy of the observations is at least
+$cl\Prob(G_i)-O(1)$ by the event. To bound it from above,
+the relative entropy on $(T_i,Q,B)$ is at most $I(U;T_i)$
+by data processing. Given $T_i$, the comparison law makes
+$(Z_{i,l},1_{G_i})$ independent of $(Q,B)$ with its true conditional
+distribution given $T_i$. Hence the remaining relative entropy,
+by factoring the probabilities, is
+$I(Q,B;Z_{i,l},1_{G_i}\mid T_i)$, at most
+$I(Q;Z_{i,l}\mid T_i)+2\log 2$.
+This proves \eqref{eq:reveal}.
+
+\subsection{The decrease of entropy}
+First take $T_i=F_{w_i}$, so $H(T_i)\le\log M_i$.
+Using $I(Q;Z_{i,l},T_i)\le I(Q;Z_{i,l})+H(T_i)$ gives
+\[
+ I(Q;Z_{i,l})\ge cl\Prob(G_i)-2\log M_i-O(1).
+\]
+For fixed $N$ set $h_l=(Nl)^{-1}\sum_{i<N}H(Z_{i,l})$.
+For an integer $k\ge2$ reveal $Q$ once, then split a block
+of length $kl$ into $k$ successive blocks of length $l$.
+This gives
+\[
+ H(Z_{i,kl})\le Cl+\sum_{j<k}H(Z_{i+jl,l}\mid Q).
+\]
+In averaging over $0\le i<N$, each shift by $jl$ adds at most
+$jl$ end terms bounded by $nl$ each. By \eqref{eq:good} we obtain
+\begin{equation}\label{eq:decrease}
+ h_{kl}\le h_l-cp+\frac Ck+\frac{nkl}N
+               +\frac{2}{Nl}\sum_{i<N}\log M_i+O(1/l).
+\end{equation}
+Fix $k$ with $C/k<cp/8$ and an integer $J$ with $Jcp/2>n$.
+Take $\epsilon>0$ so $nk^J\epsilon<cp/8$. Start at
+$l=\lfloor\epsilon N\rfloor$ and multiply by $k$ successively
+for $J$ steps. If $\sum_{i<N}\log M_i\le\delta N^2$
+with $\delta<\epsilon cp/32$, the decrease at each step is at
+least $cp/2$ for large $N$. This contradicts $0\le h_l\le n$.
+The threshold for $N$ can depend on the original law.
+This proves Theorem~\ref{th:levels}, using a countable sequence
+$s\downarrow m+1$ for its first assertion.
+
+We record a stronger necessary condition for every joint law
+as in \eqref{eq:cylinder} with the stated singleton and
+direction hypotheses. For the actual languages $T_i=\lang_{w_i}$,
+\begin{equation}\label{eq:state}
+   \liminf_{N\to\infty} N^{-2}\sum_{i<N}I(V;T_i)\ge\delta .
+\end{equation}
+Indeed replace $h_l$ by $(Nl)^{-1}\sum_{i<N}H(Z_{i,l}\mid T_i)$.
+In the chain rule for a longer block, its starting state and
+earlier letters determine the state at every later block.
+Consequently
+\[
+ H(Z_{i,kl}\mid T_i)\le Cl+
+              \sum_{j<k}H(Z_{i+jl,l}\mid Q,T_{i+jl}).
+\]
+Now \eqref{eq:reveal} gives \eqref{eq:decrease} with
+$2\log M_i$ replaced by $I(V;T_i)$. The same choices prove
+\eqref{eq:state}. This version does not require any upper
+bound on the number of languages.
+
+\section{Upper box dimension and the states outside finite sets}\label{sec:box}
+\begin{proof}[Proof of Theorem~\ref{th:escape}]
+The prefix cubes cover the singleton points, which proves the
+first inequality by taking the geometric sequence of scales.
+Suppose the second fails. There are a fixed $s>\max(m+1,h_\infty)$
+and a set of directions of positive probability on which
+$P_N(V)\ge b^{sN}$ for arbitrarily large $N$.
+Use the normalized restriction to this set and lift it to frames
+as before. For every $j$ choose for each such direction one
+of these lengths $N=N(V,j)\ge j$, sample uniformly among
+qualifying prefixes and choose one legal singleton continuation
+for each. These choices are measurable after completion. Indeed
+the existence of a continuation is analytic by the Borel
+singleton condition, and we may select witnesses as in Section~\ref{sec:blocks}.
+
+\paragraph{A stationary law.}
+Record with each infinite word its entire sequence of successive
+languages, beginning with $\lang$ before the first letter.
+Give $\T$ the discrete topology and adjoin one point $\infty$
+with cofinite neighborhoods. In this compact metrizable space
+each element of $\T$, which we call an actual type, is clopen. Average the joint law
+over simultaneous shifts of the word and type sequence by
+$i=0,\ldots,N-1$, with weights $1/N$ at the sampled direction,
+keeping $U$ unchanged. Take a weak subsequential limit as
+$j\to\infty$. The resulting law is stationary under this shift
+since the boundary error on a test bounded by one is at most
+$2/j$. The frame marginal stays fixed.
+
+The stationary digit entropy rate is at least $s$. Indeed at
+each fixed frame the original length $N$ word has entropy at
+least $sN$. Split it into disjoint length $l$ blocks for each
+of the $l$ possible initial offsets, losing at most $2nl$ in
+entropy at the ends for each split. By subadditivity the sum
+of the entropies of all length $l$ blocks starting before $N$
+is at least $lsN-2nl^2$ for $N\ge l$. Apply concavity under
+averaging over shifts and frames and continuity on the finite
+alphabet. Thus the first $l$ letters in the limit have entropy
+at least $ls$ for each $l$. The rate is the infimum of these
+entropies divided by $l$ by stationarity and subadditivity.
+
+\paragraph{Two parts of the limit.}
+From each actual type the next state is still the derivative
+under the letter read. This follows by testing the clopen
+conditions for every type and letter, also excluding illegal
+letters. Thus no mass goes from an actual type to infinity.
+Stationarity precludes mass in the opposite direction too.
+The law splits into two stationary parts, with all types actual
+or all infinite. On the latter part every length $l$ block is
+counted by $N_D(l)$ for each finite $D$. In fact the event
+of avoiding $D$ over these steps and reading an unlisted word
+is clopen and had zero probability before taking the limit.
+Thus this part, if present, has rate at most $h_\infty$.
+Revealing the part costs at most $\log 2$ per block,
+so the entropy rate of the mixture is the weighted sum of
+the two rates. The actual part must have positive mass and
+its normalized law $\Gamma$ has digit entropy rate at least $s$.
+
+For each actual type $T$ and each word $w$ consider the set
+of frames for which some word in $T$ beginning with $w$ codes
+a singleton of $\pi(T)$ at $V$. Its complement, paired with
+current type $T$ and prefix $w$, had zero mass in the shift
+averages by restriction and rescaling. This zero passes to the
+limit. Approximate the indicator of the frame condition by
+continuous functions in $L^1$ of the common frame marginal,
+using clopen tests on the other coordinates. Intersect these
+conclusions for countably many types and prefixes. Thus under
+$\Gamma$ each prefix has a singleton witness at the same frame
+and type. The limit point itself need not be a singleton point.
+
+\paragraph{No positive information rate about a fixed frame.}
+Write $Z_l$ for the initial $l$ digits under $\Gamma$, and
+$h$ for their entropy rate. For any finite measurable partition
+$Q$ of the frame, stationarity gives
+$\inf_l H(Z_l\mid Q)/l=h$, since conditioning costs at most
+$H(Q)$ per block and the conditional block entropies are
+subadditive. Interchange the infima over $l$ and $Q$. At fixed
+$l$ finite partitions approximate conditioning on $U$, for
+instance by binning the conditional probabilities of each word.
+Hence $\inf_l H(Z_l\mid U)/l=h$ and
+\begin{equation}\label{eq:zero}
+                         I(U;Z_l)=o(l).
+\end{equation}
+
+Fix $m+1<d<\min(s,m+2)$. The digit marginal $\nu$ of $\Gamma$
+has a positive restriction on which every prefix $w$ satisfies
+$\nu([w])\le C_4 b^{-d|w|}$. To prove this, suppose instead that
+almost every sequence has arbitrarily long prefixes with
+$\nu([w])>b^{-d|w|}$. Take the first such prefix of length at
+least two. The resulting cylinders are disjoint, with sum of
+$b^{-d|w|}$ at most one. Take a finite sublist covering probability
+at least $1-\zeta$ for $0<\zeta<1/2$. Parse a long word from
+the left, taking a listed word when possible, otherwise a single
+letter. By stationarity the expected number of individual letters
+so used is at most $\zeta$ times the length plus the maximum
+list length, by counting all positions outside the listed
+cylinders and allowing for the last incomplete segment.
+Give listed tokens weights $(1-\zeta)b^{-d|w|}$ and individual
+tokens weights $\zeta b^{-n}$. These sum to at most one.
+The product weights of the parsed strings of a fixed total digit
+length also sum to at most one, since no such token string is
+a proper prefix of another. Entropy is bounded by the expected
+negative logarithm of this product weight by nonnegativity of
+relative entropy. Dividing by length and taking the limit gives
+\[
+             h\le d-\log(1-\zeta)+\zeta(n-\log\zeta),
+\]
+impossible for small $\zeta$. This proves the restriction
+claim by exhaustion over the starting length.
+
+Intersect this restriction with one actual type $T$ to get
+an event $G$ of positive probability, possible by countability.
+Under $\Gamma$ conditioned on $G$, the spatial law has a
+$d$-ball bound and is supported on $\pi(T)$ by closedness.
+The frame marginal has bounded density relative to Haar measure.
+Use the test of Lemma~\ref{lem:test} for this spatial law.
+The event of a bad frame or a passing word has probability
+one by the singleton witnesses found above for each prefix. Under the product of
+the two conditional marginals its probability is $O(b^{-cl})$.
+Hence the mutual information of $U$ and $Z_l$ under this
+restriction is at least $cl-O(1)$. By the chain rule,
+\[
+  I(U;Z_l)+\log 2\ \ge\ I(U;Z_l,1_G)
+             \ \ge\ \Gamma(G)(cl-O(1)).
+\]
+This contradicts \eqref{eq:zero}, completing the proof.
+\end{proof}
+
+\paragraph{Why the two hypotheses differ.}
+Even $M_i=1$ at every level allows upper box dimension $n$
+for the singleton points. Put $B_0=1$, force the first letter
+to be zero and choose integers $B_{j-1}<A_j<B_j$ with
+$B_{j-1}/A_j\to0$, $A_j/B_j\to0$. Allow all digits from
+$B_{j-1}+1$ through $A_j$ and force zero through $B_j$.
+At depth $A_j$ there are at least $b^{n(A_j-B_{j-1})}$
+points separated by $b^{-A_j}$ by continuing with zeros.
+Each prefix contributes a piece of diameter at most
+$\sqrt n b^{-B_j}$ about its grid corner, giving $\HH K=0$.
+Distinct corners are separated by at least $b^{-A_j}$.
+For a fixed unit vector the probability of projection length
+below $t$ is $O(t^m)$ by spherical coordinates. The probability
+of any two of these pieces overlapping after projection is
+therefore $O(b^{2n A_j-m(B_j-A_j)})$, summable in $j$.
+Thus almost surely projection is injective on $K$, since
+distinct points eventually have distinct prefixes.
+In particular the upper box dimension here cannot replace the
+Hausdorff dimension in Theorem~\ref{th:levels}.
+
+\section{The dimension of the exceptional directions}
+\begin{corollary}\label{cor:gap}
+Fix $m+1<s<m+2$. There are $\epsilon,\delta>0$ depending
+only on $n,m,b,s$ such that the following sets of planes $V$
+have Hausdorff dimension at most $m(n-m)-\epsilon$:
+\begin{enumerate}
+\item those with $\HH S_V(K)>s$, provided
+$\liminf_N N^{-1}\max_{i<N}\log_b M_i<\delta$,
+\item those whose prefix exponent $\limsup_N N^{-1}\log_b\max(1,P_N(V))$ in Theorem~\ref{th:escape}
+is strictly larger than $\max(s,h_\infty)$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+We extend the test to a direction probability with ball exponent
+$D-\epsilon$, $D=m(n-m)$, for $d=(s+m+1)/2$.
+Lift it to a frame law $\tau$ by conditional Haar probability.
+For $p=n(n-1)/2$ this has ball exponent $p-\epsilon$.
+Indeed the map to the plane is Lipschitz in projection matrix
+distance and the fibers are translates of $O(m)\times O(n-m)$
+of dimension $p-D$. Their normalized volumes in balls of radius
+$u$ are $O(u^{p-D})$ uniformly by smooth coordinates and
+compactness. For a nonnegative Lipschitz function $f$ and Haar
+frame law $\lambda$, averaging on Haar balls of radius $u$
+and reversing order gives
+\begin{equation}\label{eq:change}
+ \int f\dd\tau\le C_\tau u^{-\epsilon}\int f\dd\lambda+
+                    u\operatorname{Lip}(f).
+\end{equation}
+
+Write $\beta=d-a$ and $g_{U,t}$ for the first projected measure
+in Lemma~\ref{lem:test} smoothed at scale $t$. Under Haar frames
+the mean squared $L^2$ norm of $g_{U,t}-g_{U,t/2}$ is $O(t^\beta)$
+by the same Fourier square sum. The squared norm is Lipschitz
+in $U$ with constant $O(t^{-a-1})$ by the $L^2$ norms of the
+bump and its gradient. Take $u=t^{a+3}$ in \eqref{eq:change}
+and $(a+3)\epsilon<\beta/2$. The mean under $\tau$ is
+$O(t^{\beta/2})$. Sum square roots down successive halvings
+starting at any $0<t\le1$. The limit is the projected density
+by weak convergence, and by bounded support
+\[
+ \int\|g_U\|_2^2\dd\tau\lesssim_\tau1,\qquad
+ \int\|g_U-g_{U,t}\|_1\dd\tau\lesssim_\tau t^{\beta/4}.
+\]
+These bounds also hold under $\lambda$.
+
+Choose $B$ with $B\beta/4>m+2$. In the norm in \eqref{eq:band}
+replace $g_U$ before clipping by $g_{U,t^B}$. The mean error
+is $O_\tau(t^2)$ under both laws by the $O(t^{-m})$ annular
+kernel supremum and $L^1$ contraction. The resulting function
+of $U$ is Lipschitz with constant $O(t^{-m-B})$ by the $L^1$
+gradient of the first bump. Use \eqref{eq:change} with
+$u=t^{m+B+2}$ and $(m+B+2)\epsilon<\kappa/2$. By
+\eqref{eq:band} and restoration of the original cap,
+\[
+             \int\|H_{U,t}\|_\infty\dd\tau\lesssim_\tau M t^{\kappa/2}.
+\]
+Thus the continuity, vanishing and modulus argument works
+under $\tau$ with $\kappa/2$. The rounding step with this
+larger $B$ works as well, giving the two conclusions of
+Lemma~\ref{lem:test} for independent frame law $\tau$ and
+$c=\kappa/8$. Bounded restrictions of that law only change
+the implicit constants.
+
+For the first claim, the analytic set of directions admitting
+a compact singleton witness with an $s$-ball probability contains
+the exceptional set by Section~\ref{sec:blocks}. If its dimension exceeds
+$D-\epsilon$, use compact approximation and Frostman's lemma
+to obtain the direction probability just considered, restricting
+to a common ball constant. Apply Section~\ref{sec:blocks} with the new test,
+choosing $\delta$ for the reduced $c$. For the second claim,
+the exceptional set is analytic by the countable prefix tests
+of Section~\ref{sec:box} and a countable choice of strict thresholds.
+A probability with the stated direction exponent there would
+give the same contradiction as in Section~\ref{sec:box} using the new test.
+The fixed marginal used in the weak limit is now the lifted
+probability, and both positive restrictions have bounded density
+relative to it. The constant $\epsilon$ may tend to zero as $s$ decreases to $m+1$.
+\end{proof}
+
+\section{Shared pieces and sections of zero length}\label{sec:pieces}
+\begin{corollary}\label{cor:pieces}
+In Theorem~\ref{th:levels} and the first part of
+Corollary~\ref{cor:gap}, one may replace $M_i$ by any real numbers $R_i\ge1$
+with the following property. For each $i$ there is a probability measure $\mu_i$ on
+the nonempty compact subsets of the unit cube, with the Hausdorff
+metric, such that for every legal $w$ of length $i$ and $x\in F_w$,
+\[
+                 \mu_i\{F:x\in F\subseteq F_w\}\ge 1/R_i.
+\]
+The constants $\delta$ may decrease.
+\end{corollary}
+
+For example, suppose $\lang$ is read along infinite paths from
+a root in a layered graph, with finitely many vertices per level
+and edges labeled by digit vectors between consecutive levels.
+A word may follow many paths. The path languages from each vertex
+are compact by finite branching. Use the uniform distribution
+on the corresponding images at level $i$ for vertices with infinite
+continuations. The number of vertices suffices for $R_i$ since
+each prefix image is the union over its reachable vertices.
+Thus subexponential growth in the number of vertices suffices.
+
+\begin{proof}
+Use the same joint law and good positions as in Section~\ref{sec:blocks}.
+At time $i$ draw $\lceil R_i\rceil$ independent pieces from
+$\mu_i$. Each sample in $G_i$, called a good sample, has probability at least $1-e^{-1}$
+of having its tail point in a drawn piece contained in $F_{w_i}$.
+The incidence condition is closed for fixed $w_i$. By averaging,
+fix a list covering good samples of probability at least
+$\Prob(G_i)/2$. Give each covered good sample the first such
+index $J_i$, and all others a blank. Its tail point is a singleton
+of the chosen piece. The unnormalized tail law on each nonblank
+index has the uniform $d$-ball bound since it is dominated by
+the tail law restricted to $G_i$, summing the cylinder estimate
+of Section~\ref{sec:blocks} over all prefixes of length $i$.
+
+Apply Lemma~\ref{lem:test} on each such piece with this law.
+Put $r=b^{-l}$. The event that $J_i$ is nonblank and the test
+passes on $Q_l,Z_{i,l}$ has probability at least
+$\Prob(G_i)/2-O(\lceil R_i\rceil r^c)$ by a union bound.
+Under the product of the $Q_l$ law and the joint law of
+$(J_i,Z_{i,l})$ its probability is $O(\lceil R_i\rceil r^c)$
+by summation of the unnormalized estimates.
+Take the same sequence of lengths as in \eqref{eq:decrease},
+choosing constants anew. Specifically take $k,J,\epsilon$
+in that order with $C/k<cp/32$, $Jcp/8>n$ and
+$nk^J\epsilon<cp/32$. If $\max_{i<N}\log R_i<\delta N$
+for sufficiently small $\delta<\epsilon cp/100$, the mean true
+probability is at least $p/3$ and each product probability is at
+most $b^{-3cl/4}$ for all large $N$. The binary entropy comparison
+and $H(J_i)\le\log(1+\lceil R_i\rceil)$ imply
+\[
+     (Nl)^{-1}\sum_{i<N} I(Q_l;Z_{i,l})\ge cp/5 .
+\]
+Thus each step of the unconditional block argument decreases
+$h_l$ by at least $cp/8$, impossible. The same proof uses the
+direction law from Corollary~\ref{cor:gap} with its reduced $c$.
+\end{proof}
+
+\begin{corollary}\label{cor:null}
+In both theorems and Corollaries~\ref{cor:gap} and \ref{cor:pieces}
+one may throughout replace the singleton condition at $x\in K$ by
+\[
+                  \mathcal H^1(K\cap(x+V))=0 ,
+\]
+where $\mathcal H^1$ is one-dimensional Hausdorff measure.
+\end{corollary}
+\begin{proof}
+The condition passes to subsets containing the point and to
+prefix similarities. It is a countable intersection of open
+conditions relative to the compact point and direction space.
+Indeed require for each integer $j\ge1$ that the compact section
+be covered by finitely many open balls with sum of diameters
+below $1/j$. Rational balls suffice. For fixed balls the existence
+of a point of the section outside the union is a compact-witness
+condition. This gives the same measurability and compact subset
+tests as before.
+
+For vanishing in Lemma~\ref{lem:test}, above the projected
+point the set of last coordinates in $P_a(U)F$ is the image
+of the section under a linear functional of norm one. It has
+length zero. The compact sets of last coordinates above shrinking
+closed disks decrease to it, so their lengths tend to zero.
+This is precisely what is needed to bound the mass in each disk
+by its volume times $M$ times a quantity tending to zero.
+All remaining tests, including those in the stationary limit,
+use only the inherited point condition, its measurability and
+this vanishing.
+\end{proof}
+
+\section*{Acknowledgments}
+We thank Yuming He for bringing the question to our attention and for sharing earlier estimates and sharpness examples for the general problem.
+
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+
+\bibitem{cordoba}
+A.~C\'ordoba,
+\emph{The Kakeya maximal function and the spherical summation multipliers},
+Amer. J. Math. \textbf{99} (1977), no.~1, 1--22.
+
+\bibitem{GoelPacking}
+D.~Goel,
+\emph{The $n-k+1$ dimension bound for singleton $k$-plane sections holds for every compact set of packing dimension at most $n-k+2$},
+version~2, Zenodo (2026),
+\href{https://doi.org/10.5281/zenodo.25714198}{doi:10.5281/zenodo.25714198}.
+
+\bibitem{GoelCodim}
+D.~Goel,
+\emph{In codimension two, the singleton section set of every compact set has dimension at most $3.4995$ for almost every $k$-plane, however large $k$ is},
+version~2, Zenodo (2026),
+\href{https://doi.org/10.5281/zenodo.25734541}{doi:10.5281/zenodo.25734541}.
+
+\bibitem{gwz}
+L.~Guth, H.~Wang, and J.~Zahl,
+\emph{A streamlined proof of the Kakeya set conjecture in $\R^3$},
+arXiv:2601.14411 (2026).
+
+\bibitem{HJL}
+Y.~He, C.~Jian, and Y.~Liang,
+\emph{Visibility problem in higher dimensions},
+arXiv:2609.35388 (2026).
+
+\bibitem{hls}
+G.-D.~Hong, C.-W.~Liang, and C.-Y.~Shen,
+\emph{The Peres--Schlag projection problem and Kakeya maximal estimates},
+arXiv:2612.38571 (2026).
+
+\bibitem{wave}
+OpenAI,
+\emph{Local smoothing for the Euclidean wave equation},
+preprint, October 25, 2026, available in the repository
+\href{https://github.com/openai/math/tree/main/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026}{github.com/openai/math}.
+
+\bibitem{OR}
+T.~Orponen and A.~Rutar,
+\emph{Visibility problem in the plane},
+arXiv:2606.06965 (2026).
+
+\end{thebibliography}
+
+\end{document}
