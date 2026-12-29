@@ -1,0 +1,36 @@
+# Copyright (C) Dave Goel 2026--now. See LICENSE.
+name = "digit_sections"
+defaultTargets = ["DigitSections", "RegistrySolution"]
+platformIndependent = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.unusedSectionVars = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "PaperLib"
+srcDir = "third_party"
+globs = ["PaperLib.*"]
+
+[[lean_lib]]
+name = "LeanPool"
+srcDir = "third_party"
+globs = ["LeanPool.*"]
+
+[[lean_lib]]
+name = "DigitSections"
+globs = ["DigitSections", "DigitSections.*"]
+
+[[lean_lib]]
+name = "RegistrySolution"
+
+[[lean_lib]]
+name = "RegistryChallenge"

@@ -1,0 +1,19 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "theorem_names": [
+    "DigitSections.lemma_2_1",
+    "DigitSections.lemma_2_1_codim2",
+    "DigitSections.theorem_1_1",
+    "DigitSections.theorem_1_2",
+    "DigitSections.corollary_5_1",
+    "DigitSections.corollary_6_1",
+    "DigitSections.corollary_6_2"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

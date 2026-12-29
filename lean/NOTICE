@@ -1,0 +1,30 @@
+NOTICE
+
+Original Lean 4 formalization files under `DigitSections/`, root files, and
+scripts:
+  Copyright (C) Dave Goel 2026--now. All rights reserved.
+
+This package vendors the following third-party Lean 4 modules under their
+original Apache License, Version 2.0:
+
+1. `third_party/PaperLib/`
+   Source: https://github.com/google-deepmind/formal-papers
+   Commit: 829bf655c57354b315b04986a4be2a6d4e7388a4
+   License: Apache License, Version 2.0 (see `third_party/PaperLib/LICENSE`)
+   Files:
+     - `third_party/PaperLib/Analysis/TwoEndsFurstenberg/Frostman.lean`
+     - `third_party/PaperLib/MeasureTheory/Geometric/DyadicContent.lean`
+     - `third_party/PaperLib/MeasureTheory/Geometric/FrostmanLemma.lean`
+     - `third_party/PaperLib/MeasureTheory/Geometric/PointwiseFrostman.lean`
+
+2. `third_party/LeanPool/`
+   Source: https://github.com/LeanPool/lean-pool
+   Commit: 4b8c2a631dcc7dee03f1b22081078e05930e66a3
+   Author: KT. Wu
+   License: Apache License, Version 2.0 (see `third_party/LeanPool/LICENSE`)
+   Files:
+     - `third_party/LeanPool/AnalyticSet.lean`
+     - `third_party/LeanPool/AnalyticSigmaAlgebra.lean`
+     - `third_party/LeanPool/Tree.lean`
+   Modifications: adjusted module import paths for local vendoring (noted in
+   file headers).
